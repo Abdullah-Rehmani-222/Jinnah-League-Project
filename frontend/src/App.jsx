@@ -22,8 +22,6 @@ const CmsApp = lazy(() => import('./cms/CmsApp'))
 
 export default function App() {
   return (
-
-    // HashRouter:
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
@@ -40,7 +38,7 @@ export default function App() {
         <Route path="media" element={<MediaPage />} />
         <Route path="gallery" element={<GalleryPage />} />
         <Route path="contact" element={<ContactPage />} />
-        {/* Pages created in the CMS Pages module, e.g. /#/rules */}
+        {/* Pages created in the CMS Pages module, e.g. /rules */}
         <Route path=":slug" element={<DynamicPage />} />
       </Route>
       <Route
@@ -52,20 +50,6 @@ export default function App() {
         }
       />
     </Routes>
-
-
-    // BrowserRouter:
-    // <Routes>
-    //   <Route element={<Layout />}>
-    //     <Route path="/" element={<HomePage />} />
-    //     <Route path="/about" element={<AboutPage />} />
-    //     <Route path="/legacy" element={<LegacyPage />} />
-    //     <Route path="/jl26" element={<JL26Page />} />
-    //     <Route path="/sponsors" element={<SponsorsPage />} />
-    //     <Route path="/media" element={<MediaPage />} />
-    //     <Route path="/gallery" element={<GalleryPage />} />
-    //     <Route path="/contact" element={<ContactPage />} />
-    //   </Route>
-    // </Routes>
   )
 }
+
