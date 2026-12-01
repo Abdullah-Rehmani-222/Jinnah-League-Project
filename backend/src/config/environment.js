@@ -30,7 +30,7 @@ const schema = z
     CONTACT_RATE_LIMIT_MAX: int(5),
 
     // File storage
-    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    STORAGE_DRIVER: z.enum(['local', 's3', 'vercel-blob']).default('local'),
     UPLOAD_DIR: z.string().default('uploads'),
     MAX_UPLOAD_MB: int(10),
     S3_BUCKET: z.string().optional(),
@@ -39,8 +39,11 @@ const schema = z
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
     S3_PUBLIC_BASE_URL: z.string().optional(),
+    BLOB_READ_WRITE_TOKEN: z.string().optional(),
   })
   .superRefine((v, ctx) => {
+    if (v.STORAGE_DRIVER === 'vercel-blob' && !v.BLOB_READ_WRITE_TOKEN)
+      ctx.addIssue({ code: 'custom', path: ['BLOB_READ_WRITE_TOKEN'], message: 'BLOB_READ_WRITE_TOKEN is required when STORAGE_DRIVER=vercel-blob (connect a Blob store to the Vercel project)' })
     if (v.STORAGE_DRIVER === 's3') {
       for (const k of ['S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_PUBLIC_BASE_URL']) {
         if (!v[k]) ctx.addIssue({ code: 'custom', path: [k], message: `${k} is required when STORAGE_DRIVER=s3` })
@@ -81,7 +84,8 @@ if (isProduction) {
   const warn = (m) => console.warn(`[config] WARNING: ${m}`)
   const origins = env.allowedOrigins.filter((o) => !/localhost|127\.0\.0\.1/.test(o))
   if (!origins.length) warn('FRONTEND_URL has no public origin - the deployed website will be blocked by CORS.')
-  if (env.STORAGE_DRIVER === 'local') warn('STORAGE_DRIVER=local: uploaded files live on this server\'s disk and are lost on redeploy. Use STORAGE_DRIVER=s3.')
+  if (env.STORAGE_DRIVER === 'local') warn('STORAGE_DRIVER=local: uploaded files live on this server\'s disk and are lost on redeploy. Use STORAGE_DRIVER=vercel-blob (on Vercel) or s3.')
+  if (process.env.VERCEL && v.MAX_UPLOAD_MB > 4) warn('Vercel rejects request bodies above 4.5 MB before they reach the API. Set MAX_UPLOAD_MB=4.')
   if (v.API_PUBLIC_URL && v.COOKIE_SAME_SITE !== 'none') {
     const apiSite = siteOf(new URL(env.apiPublicUrl).hostname)
     const cross = origins.filter((o) => { try { return siteOf(new URL(o).hostname) !== apiSite } catch { return false } })

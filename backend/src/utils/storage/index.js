@@ -3,7 +3,7 @@ import { createLocalStorage } from './local.js'
 
 /**
  * Storage abstraction used by the media service: { put({key, buffer, mimeType}) -> {url}, remove(key) }.
- * Swap providers with STORAGE_DRIVER; business logic never imports a provider directly.
+ * Swap providers with STORAGE_DRIVER (local | s3 | vercel-blob); business logic never imports a provider directly.
  */
 let instance
 export async function getStorage() {
@@ -18,6 +18,9 @@ export async function getStorage() {
       secretAccessKey: env.S3_SECRET_ACCESS_KEY,
       publicBaseUrl: env.S3_PUBLIC_BASE_URL,
     })
+  } else if (env.STORAGE_DRIVER === 'vercel-blob') {
+    const { createVercelBlobStorage } = await import('./vercelBlob.js')
+    instance = await createVercelBlobStorage({ token: env.BLOB_READ_WRITE_TOKEN })
   } else {
     instance = createLocalStorage({ dir: env.UPLOAD_DIR, publicBaseUrl: env.apiPublicUrl })
   }

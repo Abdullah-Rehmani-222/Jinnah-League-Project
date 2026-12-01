@@ -91,3 +91,14 @@ Notes
 - Pages created in the CMS are served at `/#/<slug>`. The footer links to `/#/terms` and `/#/privacy`; create pages with
   those slugs in the CMS (until then they show a 404 page).
 - Production cookies: GitHub Pages and the API host are different sites, so see the cookie note in docs/API.md.
+
+## Uploads on Vercel (gallery / logos / slides)
+
+The API on Vercel cannot keep files on disk, and URLs saved while developing (`http://localhost:5000/uploads/...`) are
+unreachable for visitors. Production storage setup:
+
+1. Vercel dashboard > **Storage** > create a **Blob** store > connect it to the **API** project (adds `BLOB_READ_WRITE_TOKEN`).
+2. API project environment variables: `STORAGE_DRIVER=vercel-blob`, `MAX_UPLOAD_MB=4`, `API_PUBLIC_URL=https://<api>.vercel.app`. Redeploy.
+3. Move the images you already uploaded locally (run once, from `backend/`, with the Neon pooled URL and the Blob token):
+   `STORAGE_DRIVER=vercel-blob BLOB_READ_WRITE_TOKEN=... DATABASE_URL=... npm run migrate-uploads`
+4. New uploads in the CMS now get permanent `blob.vercel-storage.com` URLs.
