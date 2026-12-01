@@ -2,10 +2,6 @@
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "https://vercel.app"
-    },
-    {
-      "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
