@@ -18,7 +18,7 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     plugins: [react()],
-    base: '/Jinnah-League-Project/', // GitHub Pages project path; use '/' for a custom domain
+    base: '/', 
     resolve: { alias: { '@': path.resolve(__dirname, './src') } },
   }
 })
