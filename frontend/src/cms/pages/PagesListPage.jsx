@@ -12,7 +12,7 @@ import Button from '../ui/Button'
 import Modal from '../ui/Modal'
 import { useToast } from '../ui/Toast'
 
-const SYSTEM = ['home', 'about', 'legacy', 'jl26', 'sponsors', 'media', 'gallery', 'contact']
+const SYSTEM = ['home', 'about', 'legacy', 'jl26', 'sponsors', 'media', 'gallery', 'contact', 'about-acm-maju', 'about-maju', 'about-tenures', 'about-previous-sponsors', 'about-previous-partners', 'about-previous-speakers']
 const statusFilters = [
   { value: 'ALL', label: 'All' },
   { value: 'PUBLISHED', label: 'Published' },

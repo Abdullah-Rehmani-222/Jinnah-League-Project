@@ -27,11 +27,18 @@ export const pageSchemas = {
 }
 
 const json = z.record(z.string(), z.unknown())
+// Keep in step with SECTION_TYPES in frontend/src/lib/sectionSchema.js. A string (not a DB enum), so adding a type needs no migration.
+export const SECTION_TYPES = [
+  'text', 'cards', 'features', 'stats', 'timeline', 'image', 'imageText', 'cta', 'checklists', 'tiers',
+  'profiles', 'people', 'edition', 'faq', 'gallery', 'logos',
+]
+const MAX_JSON_BYTES = 200_000
+const sizedJson = json.refine((v) => JSON.stringify(v).length <= MAX_JSON_BYTES, 'This section holds too much content. Split it into two sections.')
 const sectionBase = z.object({
-  sectionType: z.string().trim().regex(/^[a-z][a-z0-9_-]{1,49}$/, 'Use lowercase letters, numbers, "-" or "_" (2–50 chars).'),
+  sectionType: z.string().trim().refine((t) => SECTION_TYPES.includes(t), 'Unknown section type.'),
   title: optText(200),
-  content: json.optional(),
-  configuration: json.optional(),
+  content: sizedJson.optional(),
+  configuration: sizedJson.optional(),
   status: statusEnum.optional(),
   displayOrder: displayOrder.optional(),
 })

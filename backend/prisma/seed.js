@@ -2,7 +2,7 @@
 //   ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a-long-password' ADMIN_NAME='Your Name' npm run seed
 import { prisma } from '../src/config/database.js'
 import { hashPassword } from '../src/utils/password.js'
-import { SYSTEM_PAGES } from '../src/services/page.service.js'
+import { SYSTEM_PAGES, systemPageData } from '../src/services/page.service.js'
 
 const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME = 'Administrator' } = process.env
 
@@ -17,8 +17,8 @@ if (ADMIN_EMAIL && ADMIN_PASSWORD) {
   }
 } else console.log('ADMIN_EMAIL / ADMIN_PASSWORD not set — skipping admin creation.')
 
-for (const [slug, title] of Object.entries(SYSTEM_PAGES)) {
-  await prisma.page.upsert({ where: { slug }, update: {}, create: { slug, title } })
+for (const slug of Object.keys(SYSTEM_PAGES)) {
+  await prisma.page.upsert({ where: { slug }, update: {}, create: systemPageData(slug) })
 }
 console.log(`System pages ensured: ${Object.keys(SYSTEM_PAGES).join(', ')}`)
 await prisma.$disconnect()

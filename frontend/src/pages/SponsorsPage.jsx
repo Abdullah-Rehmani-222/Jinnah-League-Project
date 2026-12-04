@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading'
 import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage, usePublic, fileUrl } from '../lib/publicApi'
+import { DEFAULT_SECTIONS } from '../lib/defaultSections'
 
 const defaultTiers = [
   { name: 'TITLE SPONSOR', color: 'from-yellow-400 to-amber-500', perks: ['Maximum brand visibility', 'Event naming rights', 'Exclusive media coverage', 'VIP access & speaking opportunity'] },
@@ -120,7 +121,8 @@ export default function SponsorsPage() {
         </div>
       </section>
 
-      <CmsSections sections={sections} leadingDivider />
+      {/* Activation opportunities, previous sponsors and the closing CTA are built in until the page has its own CMS sections. */}
+      <CmsSections sections={sections.length ? sections : DEFAULT_SECTIONS.sponsors} leadingDivider />
     </>
   )
 }

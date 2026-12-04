@@ -12,13 +12,24 @@ export const SYSTEM_PAGES = {
   media: 'Media & Press',
   gallery: 'Gallery',
   contact: 'Contact',
+  // About sub-pages (public routes /about/...). Their built-in content stays in code; sections added here are appended to the page.
+  'about-acm-maju': 'About — ACM MAJU',
+  'about-maju': 'About — MAJU',
+  'about-tenures': 'About — Tenures',
+  'about-previous-sponsors': 'About — Previous Sponsors',
+  'about-previous-partners': 'About — Previous Partners',
+  'about-previous-speakers': 'About — Previous Speakers',
 }
+/** System pages created as PUBLISHED so sections added in the CMS show straight away (existing pages are never changed). */
+export const PUBLISHED_ON_CREATE = new Set(Object.keys(SYSTEM_PAGES).filter((k) => k.startsWith('about-')))
+const createData = (slug) => ({ slug, title: SYSTEM_PAGES[slug], ...(PUBLISHED_ON_CREATE.has(slug) ? { status: 'PUBLISHED' } : {}) })
 const sections = { orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }] }
 
+export { createData as systemPageData }
+
 export async function ensureSystemPage(slug) {
-  const title = SYSTEM_PAGES[slug]
-  if (!title) throw ApiError.notFound('Page not found.')
-  return prisma.page.upsert({ where: { slug }, update: {}, create: { slug, title } })
+  if (!SYSTEM_PAGES[slug]) throw ApiError.notFound('Page not found.')
+  return prisma.page.upsert({ where: { slug }, update: {}, create: createData(slug) })
 }
 
 export async function list(query) {

@@ -1,6 +1,8 @@
 import { Award } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import SectionDivider from '../components/SectionDivider'
+import CmsSections from '../components/CmsSections'
+import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection, ProfileLink } from './shared'
 
 const tierStyle = {
@@ -9,34 +11,36 @@ const tierStyle = {
   SILVER: 'bg-gray-300/15 text-gray-200 border-gray-300/30',
   BRONZE: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
   COMMUNITY: 'bg-cyan-400/15 text-cyan-300 border-cyan-400/30',
+  'CAREER FAIR': 'bg-jl-purple/20 text-purple-200 border-jl-purple/40',
 }
 
-// Placeholder data: replace with the real sponsors. Add `url` to show a "VIEW PROFILE" link.
-const sp = (tier, name, field, desc) => ({ tier, name, field, desc, url: null })
+// Content follows the reference design. Logos are added through the CMS Media Library; add `url` to show a "VIEW PROFILE" link.
+const sp = (tier, name, field, desc, url = null) => ({ tier, name, field, desc, url })
 const editions = [
   {
-    label: "JL'24 SPONSORS", count: '4 SPONSORS',
+    label: "JL'24 SPONSORS", count: "4 SPONSORS — COMPANIES AND ORGANIZATIONS THAT MADE JL'24 POSSIBLE",
     items: [
-      sp('GOLD', 'Sponsor Name', 'Technology', 'Short description of what the sponsor does and how they supported JL’24.'),
-      sp('GOLD', 'Sponsor Name', 'Software', 'Short description of what the sponsor does and how they supported JL’24.'),
-      sp('SILVER', 'Sponsor Name', 'Services', 'Short description of what the sponsor does and how they supported JL’24.'),
-      sp('BRONZE', 'Sponsor Name', 'Finance', 'Short description of what the sponsor does and how they supported JL’24.'),
+      sp('GOLD', 'Skills 360', 'Professional Education & Training', 'Premier skills development platform empowering students and professionals through practical training.'),
+      sp('GOLD', 'ProByte', 'IT Solutions & Cybersecurity', 'Innovative IT solutions provider specializing in cloud computing, cybersecurity services and technology consulting.'),
+      sp('SILVER', 'Delivery Devs', 'Software Development & DevOps', 'Global software development company specializing in web development, mobile apps and DevOps.'),
+      sp('BRONZE', 'Inspedium Corporation', 'Cloud Hosting & IT Services', 'Pakistan’s premier cloud web hosting provider delivering cutting-edge technology and 24/7 support.'),
     ],
   },
   {
-    label: "JL'23 SPONSORS", count: '6 SPONSORS',
+    label: "JL'23 SPONSORS", count: "6 SPONSORS — COMPANIES AND ORGANIZATIONS THAT MADE JL'23 POSSIBLE",
     items: [
-      sp('TITLE', 'Sponsor Name', 'Technology', 'Short description of what the sponsor does and how they supported JL’23.'),
-      sp('SILVER', 'Sponsor Name', 'Software', 'Short description of what the sponsor does and how they supported JL’23.'),
-      sp('SILVER', 'Sponsor Name', 'Banking', 'Short description of what the sponsor does and how they supported JL’23.'),
-      sp('SILVER', 'Sponsor Name', 'Technology', 'Short description of what the sponsor does and how they supported JL’23.'),
-      sp('COMMUNITY', 'Sponsor Name', 'Education', 'Short description of what the sponsor does and how they supported JL’23.'),
-      sp('COMMUNITY', 'Sponsor Name', 'Services', 'Short description of what the sponsor does and how they supported JL’23.'),
+      sp('GOLD', 'Matz Solutions', 'Cloud & Bespoke Software Solutions', 'Global cloud-based solutions provider specializing in bespoke software, AI and data analytics.'),
+      sp('SILVER', 'AKSIQ', 'RegTech & AI Solutions', 'Leading RegTech company specializing in AI-powered compliance solutions, trade monitoring and digital identity.'),
+      sp('SILVER', 'Dubai Islamic Bank', 'Islamic Banking & Financial Services', 'World’s first full-service Islamic bank, offering comprehensive Shariah-compliant banking and financial services.'),
+      sp('SILVER', 'NIFT', 'Fintech & Payment Infrastructure', 'National Institutional Facilitation Technologies, the payment and financial infrastructure backbone for Pakistan’s banks.'),
+      sp('CAREER FAIR', 'Markelytics', 'Market Research & Business Analytics', 'Global market research firm delivering data-driven insights and business analytics to organizations worldwide.'),
+      sp('CAREER FAIR', 'Munzai Solutions', 'IT Consulting & Career Development', 'Strategic IT consulting firm bridging technology and business while supporting professional career growth.'),
     ],
   },
 ]
 
 export default function PreviousSponsorsPage() {
+  const { sections } = usePage('about-previous-sponsors')
   return (
     <>
       <HeroSection
@@ -73,6 +77,13 @@ export default function PreviousSponsorsPage() {
           <SectionDivider />
         </div>
       ))}
+
+      {sections.length > 0 && (
+        <>
+          <CmsSections sections={sections} />
+          <SectionDivider />
+        </>
+      )}
 
       <CtaSection
         title="JOIN THE LEGACY"

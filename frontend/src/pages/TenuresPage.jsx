@@ -2,6 +2,8 @@ import { User } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import SectionHeading from '../components/SectionHeading'
 import SectionDivider from '../components/SectionDivider'
+import CmsSections from '../components/CmsSections'
+import { usePage } from '../lib/publicApi'
 import { Stagger, Item, CtaButton, Section, CtaSection } from './shared'
 
 // Placeholder data: replace names/roles with the real team (later this can come from the CMS).
@@ -70,6 +72,8 @@ function Group({ title, people: list, big }) {
 }
 
 export default function TenuresPage() {
+  // Until tenure sections ("People / team") are added in the CMS, the built-in role layout below is shown.
+  const { sections } = usePage('about-tenures')
   return (
     <>
       <HeroSection
@@ -79,7 +83,12 @@ export default function TenuresPage() {
         primaryBtn={<CtaButton to="/jl26">REGISTER FOR JL'26</CtaButton>}
       />
 
-      {tenures.map((t) => (
+      {sections.length > 0 ? (
+        <>
+          <CmsSections sections={sections} />
+          <SectionDivider />
+        </>
+      ) : tenures.map((t) => (
         <div key={t.label}>
           <Section width="max-w-6xl">
             <SectionHeading>{t.label}</SectionHeading>

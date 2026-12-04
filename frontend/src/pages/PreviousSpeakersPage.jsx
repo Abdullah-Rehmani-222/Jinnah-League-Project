@@ -1,24 +1,25 @@
 import { Mic } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import SectionDivider from '../components/SectionDivider'
+import CmsSections from '../components/CmsSections'
+import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection, ProfileLink } from './shared'
 
-// Names follow the reference design; topics, tags and bios are placeholders to replace. Add `url` for a profile link.
-const bio = 'Short biography of the speaker, their field and the session they delivered at Jinnah League.'
+// Content follows the reference design. Add `url` (e.g. a LinkedIn profile) to show a "FULL PROFILE" link.
 const editions = [
   {
-    label: "JL'24 SPEAKERS", count: '3 KEYNOTE SESSIONS',
+    label: "JL'24 SPEAKERS", count: '3 SPEAKER SESSIONS',
     items: [
-      { name: 'Muhammad Hassan', session: 'Session title', tags: ['Artificial Intelligence', 'Machine Learning', 'Technology Strategy'], bio },
-      { name: 'Aisha Riaz', session: 'Session title', tags: ['Personal Branding', 'Career Growth', 'Content Creation'], bio },
-      { name: 'Salman Pasta', session: 'Session title', tags: ['Learning & Development', 'Organizational Development', 'Talent Management'], bio },
+      { name: 'Muhammad Hassan', session: 'Unlocking the Power of AI', tags: ['Artificial Intelligence', 'Machine Learning', 'Technology Strategy'], bio: 'Technology professional and AI advocate with deep expertise in applied artificial intelligence and machine learning.' },
+      { name: 'Aisha Riaz', session: 'Master the Art of LinkedIn Content Creation', tags: ['Personal Branding', 'Career Growth', 'Content Creation'], bio: 'LinkedIn personal branding strategist and entrepreneur who has rapidly become a leading voice in content-led career growth.' },
+      { name: 'Salman Pasta', session: 'Learning and Organizational Development', tags: ['Learning & Development', 'Organizational Development', 'Talent Management'], bio: 'Learning and organizational development professional with extensive experience designing people and talent programmes.' },
     ],
   },
   {
-    label: "JL'23 SPEAKERS", count: '2 KEYNOTE SESSIONS',
+    label: "JL'23 SPEAKERS", count: '2 SPEAKER SESSIONS',
     items: [
-      { name: 'Shahzad Paracha', session: 'Session title', tags: ['Software Project Management', 'Product Management'], bio },
-      { name: 'Muhammad Haris Irfan', session: 'Session title', tags: ['QA Automation', 'Software Quality'], bio },
+      { name: 'Shahzad Paracha', session: 'Software Project Management', tags: ['Software Project Management', 'Product Management'], bio: 'Software project management professional focused on transformational delivery at the intersection of innovation and product.' },
+      { name: 'Muhammad Haris Irfan', session: 'QA Automation', tags: ['QA Automation', 'Software Quality'], bio: 'Software quality assurance professional, academician and mentor with deep experience in QA automation.' },
     ],
   },
 ]
@@ -26,6 +27,7 @@ const editions = [
 const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
 export default function PreviousSpeakersPage() {
+  const { sections } = usePage('about-previous-speakers')
   return (
     <>
       <HeroSection
@@ -66,6 +68,13 @@ export default function PreviousSpeakersPage() {
           <SectionDivider />
         </div>
       ))}
+
+      {sections.length > 0 && (
+        <>
+          <CmsSections sections={sections} />
+          <SectionDivider />
+        </>
+      )}
 
       <CtaSection
         title="SPEAK AT JL'26"

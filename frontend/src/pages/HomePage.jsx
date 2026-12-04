@@ -183,26 +183,52 @@ export default function HomePage() {
       {/* Partners Section */}
       <section className="py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <SectionHeading subtitle="Powered by the trust and support of our valued partners.">OUR PARTNERS</SectionHeading>
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="mt-10 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4"
-          >
-            {logos.length > 0
-              ? logos.map((t) => (
-                <motion.div key={t.id} variants={itemVariants} className="flex aspect-square items-center justify-center rounded-lg border border-jl-card-border bg-jl-card p-3 transition-colors duration-300 hover:border-jl-purple/40">
-                  <img src={fileUrl(t.logoMedia)} alt={t.logoMedia.altText || t.name} loading="lazy" className="max-h-full max-w-full object-contain" />
-                </motion.div>
-              ))
-              : Array.from({ length: 6 }).map((_, i) => (
-                <motion.div key={i} variants={itemVariants} className="aspect-video bg-jl-card border border-jl-card-border rounded-lg flex items-center justify-center hover:border-jl-purple/40 transition-colors duration-300">
-                  <span className="text-gray-600 text-xs font-heading tracking-wider">Partner {i + 1}</span>
-                </motion.div>
+          <SectionHeading subtitle="Powered by the trust and support of our valued partners.">
+            OUR PARTNERS
+          </SectionHeading>
+
+          {/* Container with overflow-hidden keeps the movement inside the red border area */}
+          <div className="mt-10 relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+            <motion.div
+              className="flex w-max gap-4"
+              animate={{ x: ["0%", "-50%"] }}
+              transition={{
+                repeat: Infinity,
+                ease: "linear",
+                duration: 20, // Adjust speed here (lower = faster, higher = slower)
+              }}
+            >
+              {/* Render two identical sets of items for a seamless loop */}
+              {[0, 1].map((setIndex) => (
+                <div key={setIndex} className="flex gap-4 shrink-0">
+                  {logos.length > 0
+                    ? logos.map((t) => (
+                      <div
+                        key={`${setIndex}-${t.id}`}
+                        className="flex w-36 sm:w-40 aspect-square shrink-0 items-center justify-center rounded-lg border border-jl-card-border bg-jl-card p-3 transition-colors duration-300 hover:border-jl-purple/40"
+                      >
+                        <img
+                          src={fileUrl(t.logoMedia)}
+                          alt={t.logoMedia.altText || t.name}
+                          loading="lazy"
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      </div>
+                    ))
+                    : Array.from({ length: 6 }).map((_, i) => (
+                      <div
+                        key={`${setIndex}-${i}`}
+                        className="w-36 sm:w-40 aspect-video shrink-0 bg-jl-card border border-jl-card-border rounded-lg flex items-center justify-center hover:border-jl-purple/40 transition-colors duration-300"
+                      >
+                        <span className="text-gray-600 text-xs font-heading tracking-wider">
+                          Partner {i + 1}
+                        </span>
+                      </div>
+                    ))}
+                </div>
               ))}
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
       </section>
 

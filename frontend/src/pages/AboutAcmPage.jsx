@@ -2,6 +2,8 @@ import { Code, Trophy, Users, Globe, Handshake, Star } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import SectionHeading from '../components/SectionHeading'
 import SectionDivider from '../components/SectionDivider'
+import CmsSections from '../components/CmsSections'
+import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection } from './shared'
 
 const pillars = [
@@ -21,6 +23,7 @@ const journey = [
 ]
 
 export default function AboutAcmPage() {
+  const { sections } = usePage('about-acm-maju')
   return (
     <>
       <HeroSection
@@ -77,6 +80,8 @@ export default function AboutAcmPage() {
           ))}
         </ol>
       </Section>
+
+      <CmsSections sections={sections} leadingDivider />
 
       <SectionDivider />
 

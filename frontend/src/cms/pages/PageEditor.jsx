@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, LayoutList, Pencil, Plus, Save, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Copy, ExternalLink, LayoutList, Pencil, Plus, Save, Trash2, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { useFetch } from '../lib/hooks'
 import { slugify } from '../lib/format'
@@ -12,50 +12,78 @@ import Button, { IconButton } from '../ui/Button'
 import Modal from '../ui/Modal'
 import ConfirmDialog from '../ui/ConfirmDialog'
 import { useToast } from '../ui/Toast'
+import { SECTION_TYPES, sectionTypeOptions, iconSelectOptions, defaultConfig } from '../../lib/sectionSchema'
+import { DEFAULT_SECTIONS } from '../../lib/defaultSections'
 
-const sectionTypes = [
-  { value: 'text', label: 'Text' },
-  { value: 'cards', label: 'Cards' },
-  { value: 'stats', label: 'Numbers' },
-  { value: 'timeline', label: 'Timeline' },
-  { value: 'image', label: 'Image' },
-  { value: 'cta', label: 'Call to action' },
-]
-const typeLabel = (t) => sectionTypes.find((x) => x.value === t)?.label ?? t
-
-// Fields of each repeated item, per section type.
-const itemFields = {
-  cards: [['title', 'Title'], ['description', 'Description']],
-  stats: [['value', 'Number'], ['label', 'Label']],
-  timeline: [['year', 'Year'], ['title', 'Title'], ['description', 'Description']],
-}
-const itemNoun = { cards: 'card', stats: 'number', timeline: 'milestone' }
+const typeLabel = (t) => SECTION_TYPES[t]?.label ?? t
 
 /** Public pages that already exist on the site, so "View on website" only appears when it works. */
-const publicRoutes = { home: '/', about: '/about', legacy: '/legacy', jl26: '/jl26', sponsors: '/sponsors', media: '/media', gallery: '/gallery', contact: '/contact' }
+const publicRoutes = {
+  home: '/', about: '/about', legacy: '/legacy', jl26: '/jl26', sponsors: '/sponsors', media: '/media', gallery: '/gallery', contact: '/contact',
+  'about-acm-maju': '/about/acm-maju', 'about-maju': '/about/maju', 'about-tenures': '/about/tenures',
+  'about-previous-sponsors': '/about/previous-sponsors', 'about-previous-partners': '/about/previous-partners', 'about-previous-speakers': '/about/previous-speakers',
+}
 const SYSTEM = Object.keys(publicRoutes)
 
-function ItemsEditor({ type, items, onChange }) {
-  const fields = itemFields[type]
-  const noun = itemNoun[type]
-  const blank = Object.fromEntries(fields.map(([k]) => [k, '']))
+// ---- form <-> stored content ---------------------------------------------------------------------
+const isLines = (f) => f.type === 'lines'
+const toAsset = (url) => (url ? { id: null, fileUrl: url, mimeType: 'image/*', originalName: String(url).split('/').pop() || 'Selected image' } : null)
+/** Stored value -> what the form control edits (arrays of lines become one text per line). */
+const toForm = (fields, src = {}) => Object.fromEntries(fields.map((f) => [f.key, isLines(f) ? (Array.isArray(src[f.key]) ? src[f.key].join('\n') : (src[f.key] ?? '')) : (src[f.key] ?? (f.type === 'select' ? (f.options?.[0]?.value ?? '') : ''))]))
+const fromForm = (fields, vals) => {
+  const out = {}
+  for (const f of fields) {
+    const v = vals[f.key]
+    if (isLines(f)) { const arr = String(v ?? '').split('\n').map((x) => x.trim()).filter(Boolean); if (arr.length) out[f.key] = arr }
+    else if (typeof v === 'string') { if (v.trim()) out[f.key] = v.trim() }
+    else if (v) out[f.key] = v
+  }
+  return out
+}
+
+function FieldInput({ f, value, onChange, error }) {
+  if (f.type === 'textarea' || f.type === 'lines')
+    return <TextAreaField label={f.label} hint={f.hint} rows={f.rows ?? (f.type === 'lines' ? 4 : 3)} value={value ?? ''} error={error} onChange={(e) => onChange(e.target.value)} />
+  if (f.type === 'select') return <SelectField label={f.label} hint={f.hint} options={f.options} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+  if (f.type === 'icon') return <SelectField label={f.label} options={iconSelectOptions} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+  if (f.type === 'media')
+    return <MediaField label={f.label} hint={f.hint ?? 'Pick a file from the Media Library.'} value={toAsset(value)} onChange={(a) => onChange(a ? a.fileUrl : '', a)} />
+  return <TextField label={f.label} hint={f.hint} placeholder={f.placeholder} value={value ?? ''} error={error} onChange={(e) => onChange(e.target.value)} />
+}
+
+function ItemsEditor({ spec, items, onChange }) {
+  const noun = spec.noun
+  const Noun = noun.charAt(0).toUpperCase() + noun.slice(1)
+  const blank = toForm(spec.fields)
   const update = (i, k, v) => onChange(items.map((it, idx) => (idx === i ? { ...it, [k]: v } : it)))
+  const move = (i, d) => {
+    const j = i + d
+    if (j < 0 || j >= items.length) return
+    const next = [...items]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    onChange(next)
+  }
   return (
     <div className="space-y-3">
-      <span className="block text-sm font-medium text-cms-text">{noun.charAt(0).toUpperCase() + noun.slice(1)}s</span>
+      <span className="block text-sm font-medium text-cms-text">{Noun}s ({items.length})</span>
       {items.map((it, i) => (
         <div key={i} className="space-y-3 rounded-lg border border-cms-border bg-cms-input p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-cms-faint">{noun.charAt(0).toUpperCase() + noun.slice(1)} {i + 1}</span>
-            <IconButton icon={X} label={`Remove ${noun} ${i + 1}`} onClick={() => onChange(items.filter((_, idx) => idx !== i))} />
+            <span className="text-xs text-cms-faint">{Noun} {i + 1}</span>
+            <div className="flex">
+              <IconButton icon={ArrowUp} label={`Move ${noun} ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)} />
+              <IconButton icon={ArrowDown} label={`Move ${noun} ${i + 1} down`} disabled={i === items.length - 1} onClick={() => move(i, 1)} />
+              <IconButton icon={Copy} label={`Duplicate ${noun} ${i + 1}`} onClick={() => onChange([...items.slice(0, i + 1), { ...it }, ...items.slice(i + 1)])} />
+              <IconButton icon={X} label={`Remove ${noun} ${i + 1}`} onClick={() => onChange(items.filter((_, idx) => idx !== i))} />
+            </div>
           </div>
-          {fields.map(([k, label]) =>
-            k === 'description' ? (
-              <TextAreaField key={k} label={label} rows={2} value={it[k] ?? ''} onChange={(e) => update(i, k, e.target.value)} />
-            ) : (
-              <TextField key={k} label={label} value={it[k] ?? ''} onChange={(e) => update(i, k, e.target.value)} />
-            ),
-          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {spec.fields.map((f) => (
+              <div key={f.key} className={f.type === 'textarea' || f.type === 'lines' || f.type === 'media' ? 'sm:col-span-2' : ''}>
+                <FieldInput f={f} value={it[f.key]} onChange={(v) => update(i, f.key, v)} />
+              </div>
+            ))}
+          </div>
         </div>
       ))}
       <Button size="sm" icon={Plus} onClick={() => onChange([...items, { ...blank }])}>Add {noun}</Button>
@@ -66,34 +94,43 @@ function ItemsEditor({ type, items, onChange }) {
 function SectionDialog({ base, section, onClose, onSaved }) {
   const toast = useToast()
   const editing = Boolean(section)
-  const c = section?.content ?? {}
-  const [form, setForm] = useState({
-    sectionType: section?.sectionType ?? 'text',
-    title: section?.title ?? '',
-    status: section?.status ?? 'PUBLISHED',
-    body: c.body ?? '',
-    items: c.items ?? [],
-    media: c.imageUrl ? { id: c.mediaAssetId, fileUrl: c.imageUrl, altText: c.altText, mimeType: 'image/*', originalName: c.altText || 'Selected image' } : null,
-    buttonText: c.buttonText ?? '',
-    buttonUrl: c.buttonUrl ?? '',
-  })
+  const initialType = SECTION_TYPES[section?.sectionType] ? section.sectionType : 'text'
+  const [type, setType] = useState(initialType)
+  const [title, setTitle] = useState(section?.title ?? '')
+  const [status, setStatus] = useState(section?.status ?? 'PUBLISHED')
+  const [values, setValues] = useState(() => toForm(SECTION_TYPES[initialType].fields, section?.content))
+  const [items, setItems] = useState(() => (SECTION_TYPES[initialType].items ? (section?.content?.items ?? []).map((it) => toForm(SECTION_TYPES[initialType].items.fields, it)) : []))
+  const [config, setConfig] = useState({ ...defaultConfig(initialType), ...(section?.configuration ?? {}) })
+  const [asset, setAsset] = useState(null) // last image picked in the main image field (for its id / alt text)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
-  const set = (patch) => setForm((f) => ({ ...f, ...patch }))
-  const t = form.sectionType
+  const spec = SECTION_TYPES[type]
+
+  const changeType = (next) => {
+    // Keep what carries over (same keys), start the rest empty.
+    const ns = SECTION_TYPES[next]
+    const carried = { ...(section?.content ?? {}), ...fromForm(spec.fields, values) }
+    setType(next)
+    setValues(toForm(ns.fields, carried))
+    setItems(ns.items ? items.map((it) => toForm(ns.items.fields, it)) : [])
+    setConfig({ ...defaultConfig(next) })
+  }
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!form.title.trim() && !form.body.trim() && !form.items.length && !form.media) return setErrors({ title: 'Add a title or some content.' })
-    const content = {}
-    if (form.body.trim()) content.body = form.body.trim()
-    if (itemFields[t]) content.items = form.items.filter((it) => Object.values(it).some((v) => String(v).trim()))
-    if (t === 'image' && form.media) Object.assign(content, { mediaAssetId: form.media.id, imageUrl: form.media.fileUrl, altText: form.media.altText ?? '' })
-    if (t === 'cta') Object.assign(content, { buttonText: form.buttonText.trim(), buttonUrl: form.buttonUrl.trim() })
+    const content = fromForm(spec.fields, values)
+    if (spec.items) content.items = items.map((it) => fromForm(spec.items.fields, it)).filter((it) => Object.keys(it).length)
+    if (!title.trim() && !Object.keys(content).length) return setErrors({ title: 'Add a heading or some content.' })
+    if (content.imageUrl) {
+      const prev = section?.content ?? {}
+      content.mediaAssetId = asset?.id ?? (prev.imageUrl === content.imageUrl ? prev.mediaAssetId : undefined)
+      content.altText = asset?.altText ?? (prev.imageUrl === content.imageUrl ? prev.altText : '') ?? ''
+      if (content.mediaAssetId === undefined) delete content.mediaAssetId
+    }
     setSaving(true)
     setErrors({})
     try {
-      const payload = { sectionType: t, title: form.title.trim(), status: form.status, content }
+      const payload = { sectionType: type, title: title.trim(), status, content, configuration: config }
       if (editing) await api.patch(`${base}/sections/${section.id}`, payload)
       else await api.post(`${base}/sections`, payload)
       toast.success(editing ? 'Section updated.' : 'Section added.')
@@ -121,18 +158,18 @@ function SectionDialog({ base, section, onClose, onSaved }) {
       }
     >
       <form id="section-form" onSubmit={submit} noValidate className="space-y-4">
-        <SelectField label="Section type" options={sectionTypes} value={t} error={errors.sectionType} onChange={(e) => set({ sectionType: e.target.value })} />
-        <TextField label="Heading" value={form.title} error={errors.title} onChange={(e) => set({ title: e.target.value })} />
-        <TextAreaField label={t === 'cta' ? 'Message' : t === 'image' ? 'Caption' : 'Text'} rows={t === 'text' ? 7 : 3} value={form.body} onChange={(e) => set({ body: e.target.value })} />
-        {t === 'image' && <MediaField label="Image" value={form.media} onChange={(media) => set({ media })} hint="The image is stored by its web address, so keep it in the Media Library." />}
-        {itemFields[t] && <ItemsEditor type={t} items={form.items} onChange={(items) => set({ items })} />}
-        {t === 'cta' && (
+        <SelectField label="Section type" hint={spec.description} options={sectionTypeOptions} value={type} error={errors.sectionType} onChange={(e) => changeType(e.target.value)} />
+        <TextField label="Heading" value={title} error={errors.title} onChange={(e) => setTitle(e.target.value)} />
+        {spec.fields.map((f) => (
+          <FieldInput key={f.key} f={f} value={values[f.key]} onChange={(v, a) => { setValues((o) => ({ ...o, [f.key]: v })); if (f.key === 'imageUrl') setAsset(a ?? null) }} />
+        ))}
+        {spec.items && <ItemsEditor spec={spec.items} items={items} onChange={setItems} />}
+        {spec.config?.length > 0 && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Button label" value={form.buttonText} onChange={(e) => set({ buttonText: e.target.value })} />
-            <TextField label="Button link" placeholder="#/contact or https://…" value={form.buttonUrl} onChange={(e) => set({ buttonUrl: e.target.value })} />
+            {spec.config.map((o) => <FieldInput key={o.key} f={o} value={config[o.key]} onChange={(v) => setConfig((c) => ({ ...c, [o.key]: v }))} />)}
           </div>
         )}
-        <VisibilityField status={form.status} onChange={(status) => set({ status })} />
+        <VisibilityField status={status} onChange={setStatus} />
       </form>
     </Modal>
   )
@@ -168,6 +205,32 @@ export function PageEditor({ base, system = false, heading, description, backTo 
   const isSystemSlug = SYSTEM.includes(page.slug)
   const viewPath = publicRoutes[page.slug]
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
+  const defaults = DEFAULT_SECTIONS[page.slug]
+
+  /** Copies the website's built-in sections for this page into the CMS so they can be edited. */
+  const loadDefaults = async () => {
+    setBusy(true)
+    try {
+      for (const d of defaults) await api.post(`${base}/sections`, { ...d, status: 'PUBLISHED' })
+      toast.success('Built-in sections added. You can now edit, reorder or remove them.')
+      reload()
+    } catch (err) {
+      toast.error(err.message)
+      reload()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const duplicate = async (s) => {
+    try {
+      await api.post(`${base}/sections`, { sectionType: s.sectionType, title: s.title ? `${s.title} (copy)` : '', content: s.content, configuration: s.configuration, status: 'DRAFT' })
+      toast.success('Section duplicated (hidden until you publish it).')
+      reload()
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
 
   const saveDetails = async (e) => {
     e.preventDefault()
@@ -254,6 +317,12 @@ export function PageEditor({ base, system = false, heading, description, backTo 
             <h2 id="sections-heading" className="text-sm font-medium text-cms-muted">Sections ({sections.length})</h2>
             <Button variant="primary" size="sm" icon={Plus} onClick={() => setDialog({})}>Add section</Button>
           </div>
+          {sections.length === 0 && defaults && (
+            <Card className="mb-3 flex flex-wrap items-center justify-between gap-3 p-4">
+              <p className="min-w-0 flex-1 text-sm text-cms-muted">This page currently shows built-in sections on the website. Load them here to edit them (and make sure the page is Published). If you add your own sections first, those replace the built-in ones.</p>
+              <Button size="sm" loading={busy} onClick={loadDefaults}>Load built-in sections</Button>
+            </Card>
+          )}
           <Card>
             {sections.length === 0 ? (
               <EmptyState icon={LayoutList} title="No sections yet" description="Sections are the building blocks of this page: text, cards, numbers, images and more." action={<Button variant="primary" icon={Plus} onClick={() => setDialog({})}>Add section</Button>} />
@@ -272,6 +341,7 @@ export function PageEditor({ base, system = false, heading, description, backTo 
                     <Toggle checked={s.status === 'PUBLISHED'} onChange={(v) => toggle(s, v)} label={`Show ${s.title || 'section'} on website`} />
                     <div className="flex shrink-0">
                       <IconButton icon={Pencil} label="Edit section" onClick={() => setDialog({ section: s })} />
+                      <IconButton icon={Copy} label="Duplicate section" onClick={() => duplicate(s)} />
                       <IconButton icon={Trash2} variant="danger" label="Delete section" onClick={() => setToDelete(s)} />
                     </div>
                   </li>

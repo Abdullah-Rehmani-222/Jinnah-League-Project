@@ -2,6 +2,8 @@ import { GraduationCap, Monitor, FlaskConical, Briefcase, Globe, BookOpen } from
 import HeroSection from '../components/HeroSection'
 import SectionHeading from '../components/SectionHeading'
 import SectionDivider from '../components/SectionDivider'
+import CmsSections from '../components/CmsSections'
+import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection } from './shared'
 
 const reasons = [
@@ -22,6 +24,7 @@ const faculties = [
 ]
 
 export default function AboutMajuPage() {
+  const { sections } = usePage('about-maju')
   return (
     <>
       <HeroSection
@@ -90,6 +93,8 @@ export default function AboutMajuPage() {
           <p className="text-gray-400">That institutional support gives participants and partners a credible, well-organized and welcoming place to compete.</p>
         </div>
       </Section>
+
+      <CmsSections sections={sections} leadingDivider />
 
       <SectionDivider />
 
