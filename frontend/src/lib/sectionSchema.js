@@ -233,7 +233,7 @@ export const SECTION_TYPES = {
   },
   logos: {
     label: 'Logo strip',
-    description: 'A row/grid of partner or sponsor logos.',
+    description: 'Partner or sponsor logos that scroll continuously from right to left (or show as a static grid).',
     fields: [bodyField()],
     items: {
       noun: 'logo',
@@ -243,7 +243,11 @@ export const SECTION_TYPES = {
         { key: 'linkUrl', label: 'Link address (optional)', type: 'text' },
       ],
     },
-    config: [columns(6, [3, 4, 5, 6])],
+    config: [
+      { key: 'animate', label: 'Animation', type: 'select', default: 'on', options: [{ value: 'on', label: 'On: scroll right to left' }, { value: 'off', label: 'Off: static grid' }] },
+      { key: 'speed', label: 'Scroll speed', type: 'select', default: 'normal', options: [{ value: 'slow', label: 'Slow' }, { value: 'normal', label: 'Normal' }, { value: 'fast', label: 'Fast' }] },
+      { ...columns(6, [3, 4, 5, 6]), label: 'Columns (static grid only)' },
+    ],
   },
 }
 

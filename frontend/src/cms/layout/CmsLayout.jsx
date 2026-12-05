@@ -2,24 +2,23 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  LayoutDashboard, History, FileText, Trophy, Newspaper, Handshake, Images, Share2, Presentation,
+  LayoutDashboard, FileText, Trophy, Newspaper, Images, Share2, Presentation,
   Settings, FolderOpen, Inbox, UserCog, Menu, X, ExternalLink, LogOut,
 } from 'lucide-react'
 import { useAuth } from '../AuthContext'
 import { useFetch } from '../lib/hooks'
 import { cn } from '../lib/cn'
+import { eventLabel } from '../lib/eventYear'
 
-const groups = [
+const buildGroups = (jl) => [
   { items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
   {
     label: 'Website content',
     items: [
       { to: '/admin/hero', label: 'Hero & Sliders', icon: Presentation },
       { to: '/admin/pages', label: 'Pages', icon: FileText },
-      { to: '/admin/legacy', label: 'Legacy', icon: History },
-      { to: '/admin/jl26', label: "JL'26", icon: Trophy },
+      { to: '/admin/jl26', label: jl, icon: Trophy },
       { to: '/admin/press', label: 'Media & Press', icon: Newspaper },
-      { to: '/admin/sponsors', label: 'Sponsors', icon: Handshake },
       { to: '/admin/gallery', label: 'Gallery', icon: Images },
     ],
   },
@@ -42,6 +41,8 @@ const groups = [
 
 function Sidebar({ unread, onNavigate }) {
   const { user, logout } = useAuth()
+  const { data: settings } = useFetch('/settings')
+  const groups = buildGroups(eventLabel(settings))
   return (
     <div className="flex h-full flex-col bg-cms-side">
       <div className="flex h-16 shrink-0 items-center gap-0.5 border-b border-cms-border px-5">

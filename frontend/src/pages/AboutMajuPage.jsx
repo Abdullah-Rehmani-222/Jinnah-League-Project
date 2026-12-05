@@ -5,6 +5,7 @@ import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection } from './shared'
+import { useEventYear } from '../lib/eventYear'
 
 const reasons = [
   { icon: GraduationCap, title: 'PREMIER COMPUTER SCIENCE EDUCATION', desc: 'A strong computing faculty with programmes built around current industry needs.' },
@@ -24,6 +25,7 @@ const faculties = [
 ]
 
 export default function AboutMajuPage() {
+  const { label: jl } = useEventYear()
   const { sections } = usePage('about-maju')
   return (
     <>
@@ -31,7 +33,7 @@ export default function AboutMajuPage() {
         title="MAJU"
         subtitle="MOHAMMAD ALI JINNAH UNIVERSITY"
         description="HOME OF JINNAH LEAGUE — WHERE STUDENTS, LEADERS AND INNOVATORS CONNECT AND GROW"
-        primaryBtn={<CtaButton to="/jl26">REGISTER FOR JL'26</CtaButton>}
+        primaryBtn={<CtaButton to="/jl26">REGISTER FOR {jl}</CtaButton>}
         secondaryBtn={<CtaButton href="https://jinnah.edu" variant="outline">VISIT MAJU</CtaButton>}
       />
 
@@ -99,9 +101,9 @@ export default function AboutMajuPage() {
       <SectionDivider />
 
       <CtaSection
-        title="COME TO MAJU FOR JL'26"
+        title={`COME TO MAJU FOR ${jl}`}
         subtitle="Experience one of the best campuses in Karachi as it hosts the next edition of Jinnah League."
-        primary={{ to: '/jl26', label: "REGISTER FOR JL'26" }}
+        primary={{ to: '/jl26', label: `REGISTER FOR ${jl}` }}
         secondary={{ to: '/contact', label: 'GET IN TOUCH' }}
       />
     </>

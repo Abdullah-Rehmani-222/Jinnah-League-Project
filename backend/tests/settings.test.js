@@ -58,3 +58,11 @@ test('editors may read settings but not change them (403)', async () => {
 test('settings update needs CSRF token', async () => {
   assert.equal((await c.put('/api/settings', { settings: { site_name: 'x' } }, { csrf: false })).status, 403)
 })
+
+test('event_year: accepts a 4-digit year, rejects others, is served publicly and can be cleared', async () => {
+  assert.equal((await c.get('/api/settings')).body.data.event_year, null)
+  assert.equal((await c.put('/api/settings', { settings: { event_year: '2027' } })).body.data.event_year, '2027')
+  assert.equal((await t.client().get('/api/public/settings')).body.data.event_year, '2027')
+  for (const bad of ['27', 'abcd', '1999', '2101', '20277']) assert.equal((await c.put('/api/settings', { settings: { event_year: bad } })).status, 422, bad)
+  assert.equal((await c.put('/api/settings', { settings: { event_year: '' } })).body.data.event_year, null)
+})

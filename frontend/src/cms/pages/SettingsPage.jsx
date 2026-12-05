@@ -10,7 +10,7 @@ import { MediaField } from '../ui/MediaPicker'
 import Button from '../ui/Button'
 import { useToast } from '../ui/Toast'
 
-const textKeys = ['site_name', 'tagline', 'contact_email', 'contact_phone', 'contact_address', 'footer_text', 'copyright_text', 'default_meta_title', 'default_meta_description']
+const textKeys = ['site_name', 'tagline', 'event_year', 'contact_email', 'contact_phone', 'contact_address', 'footer_text', 'copyright_text', 'default_meta_title', 'default_meta_description']
 const mediaKeys = ['logo', 'favicon']
 const tabs = [
   { value: 'general', label: 'General' },
@@ -84,6 +84,7 @@ export default function SettingsPage() {
           <>
             {text('site_name', 'Website name', { placeholder: 'Jinnah League' })}
             {text('tagline', 'Tagline', { placeholder: 'Bigger. Bolder. Better.' })}
+            {text('event_year', 'Event year', { placeholder: '2027', inputMode: 'numeric', maxLength: 4, hint: "The festival year shown as JL'27 across the website (navigation, buttons, headings) and in the CMS. Leave empty to use 2027." })}
           </>
         )}
         {tab === 'branding' && (

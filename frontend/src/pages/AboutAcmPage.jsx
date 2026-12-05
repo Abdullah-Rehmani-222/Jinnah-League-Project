@@ -5,6 +5,7 @@ import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection } from './shared'
+import { useEventYear } from '../lib/eventYear'
 
 const pillars = [
   { icon: Code, title: 'TECHNICAL EXCELLENCE', desc: 'Workshops, seminars and competitions that sharpen real-world technical skills.' },
@@ -19,10 +20,11 @@ const journey = [
   { year: '2022', tag: "JL'22", title: 'FIRST EDITION', desc: 'The first Jinnah League launched on campus, proving the demand for a student-led tech festival.' },
   { year: '2023', tag: "JL'23", title: 'GROWING INTER-UNIVERSITY', desc: 'More competitions, more universities and the first industry partnerships.' },
   { year: '2024', tag: "JL'24", title: 'NATIONAL SCALE', desc: 'Participation from universities across Pakistan and a corporate sponsorship programme.' },
-  { year: '2026', tag: "JL'26", title: 'NEXT CHAPTER', desc: 'The most ambitious edition yet: bigger, bolder, better.' },
 ]
 
 export default function AboutAcmPage() {
+  const { label: jl, year } = useEventYear()
+  const timeline = [...journey, { year, tag: jl, title: 'NEXT CHAPTER', desc: 'The most ambitious edition yet: bigger, bolder, better.' }]
   const { sections } = usePage('about-acm-maju')
   return (
     <>
@@ -30,7 +32,7 @@ export default function AboutAcmPage() {
         title="ACM MAJU"
         subtitle="MOHAMMAD ALI JINNAH UNIVERSITY STUDENT CHAPTER"
         description="THE ORGANIZING BODY BEHIND JINNAH LEAGUE — EMPOWERING STUDENTS THROUGH TECHNOLOGY, COMPETITION AND COMMUNITY"
-        primaryBtn={<CtaButton to="/jl26">REGISTER FOR JL'26</CtaButton>}
+        primaryBtn={<CtaButton to="/jl26">REGISTER FOR {jl}</CtaButton>}
         secondaryBtn={<CtaButton to="/about/tenures" variant="outline">MEET OUR TEAM</CtaButton>}
       />
 
@@ -68,7 +70,7 @@ export default function AboutAcmPage() {
       <Section width="max-w-3xl">
         <SectionHeading>OUR JOURNEY</SectionHeading>
         <ol className="mt-10 relative border-l border-jl-purple/30 ml-3 space-y-8">
-          {journey.map((j) => (
+          {timeline.map((j) => (
             <li key={j.tag} className="pl-8 relative">
               <span className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-jl-purple ring-4 ring-jl-darker" aria-hidden="true" />
               <p className="text-xs text-gray-500 font-heading tracking-widest">{j.year}</p>
@@ -88,7 +90,7 @@ export default function AboutAcmPage() {
       <CtaSection
         title="BE PART OF THE STORY"
         subtitle="Whether you’re competing, sponsoring or partnering, Jinnah League welcomes everyone who believes in the power of technology and community."
-        primary={{ to: '/jl26', label: "REGISTER FOR JL'26" }}
+        primary={{ to: '/jl26', label: `REGISTER FOR ${jl}` }}
         secondary={{ to: '/sponsors', label: 'PARTNER WITH US' }}
       />
     </>

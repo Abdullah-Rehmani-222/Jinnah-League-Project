@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import HeroSection from './HeroSection'
 import SmartLink from './SmartLink'
 import { fileUrl, usePublic } from '../lib/publicApi'
+import { useEventYear } from '../lib/eventYear'
 
 const INTERVAL = 7000
 
@@ -11,13 +12,14 @@ const fallback = {
   subtitle: 'BIGGER. BOLDER. BETTER.',
   description: 'NATIONAL INTER-UNIVERSITY TECH & GAMING FESTIVAL • ACM MAJU STUDENT CHAPTER',
 }
-const fallbackButtons = {
-  primaryBtn: <Link to="/jl26" className="btn-primary">EXPLORE JL'26</Link>,
+const fallbackButtons = (jl) => ({
+  primaryBtn: <Link to="/jl26" className="btn-primary">EXPLORE {jl}</Link>,
   secondaryBtn: <Link to="/sponsors" className="btn-outline">PARTNER WITH US</Link>,
-}
+})
 
 /** Homepage hero. Shows the published slides from the CMS; falls back to the built-in hero if there are none. */
 export default function HeroSlider() {
+  const { label: jl } = useEventYear()
   const { data } = usePublic('/hero-slides')
   const slides = data ?? []
   const [index, setIndex] = useState(0)
@@ -28,7 +30,7 @@ export default function HeroSlider() {
     return () => clearInterval(t)
   }, [slides.length, index])
 
-  if (!slides.length) return <HeroSection {...fallback} {...fallbackButtons} />
+  if (!slides.length) return <HeroSection {...fallback} {...fallbackButtons(jl)} />
 
   const s = slides[index % slides.length]
   return (

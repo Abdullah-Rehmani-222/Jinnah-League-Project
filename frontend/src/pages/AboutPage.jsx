@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading'
 import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
+import { useEventYear } from '../lib/eventYear'
 
 const whyItems = [
   {
@@ -36,6 +37,7 @@ const itemVariants = {
 }
 
 export default function AboutPage() {
+  const { label: jl } = useEventYear()
   const { sections } = usePage('about')
   return (
     <>
@@ -45,7 +47,7 @@ export default function AboutPage() {
         description="PAKISTAN'S PREMIER INTER-UNIVERSITY TECH & GAMING FESTIVAL"
         primaryBtn={
           <Link to="/jl26" className="btn-primary text-xs">
-            JOIN JL'26
+            JOIN {jl}
           </Link>
         }
         secondaryBtn={

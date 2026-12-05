@@ -4,6 +4,7 @@ import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection, ProfileLink } from './shared'
+import { useEventYear } from '../lib/eventYear'
 
 // Content follows the reference design. Logos are added through the CMS Media Library; add `url` to show a "VIEW PROFILE" link.
 const pt = (type, name, desc, url = null) => ({ type, name, desc, url })
@@ -39,6 +40,7 @@ const sections = [
 ]
 
 export default function PreviousPartnersPage() {
+  const { label: jl } = useEventYear()
   const { sections: cms } = usePage('about-previous-partners')
   return (
     <>
@@ -84,7 +86,7 @@ export default function PreviousPartnersPage() {
       )}
 
       <CtaSection
-        title="PARTNER WITH JL'26"
+        title={`PARTNER WITH ${jl}`}
         subtitle="Interested in representing your university, chapter or organization? Reach out to our team."
         primary={{ to: '/contact', label: 'GET IN TOUCH' }}
       />

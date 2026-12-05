@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, ChevronDown } from 'lucide-react'
+import { useEventYear } from '../lib/eventYear'
 
 // Each item is a real sub-page of About (first one is /about itself).
 const aboutDropdownItems = [
@@ -14,11 +15,11 @@ const aboutDropdownItems = [
   { label: 'PREVIOUS SPEAKERS', to: '/about/previous-speakers' },
 ]
 
-const navLinks = [
+const baseNavLinks = [
   { label: 'HOME', to: '/' },
   { label: 'ABOUT', to: '/about', hasDropdown: true },
   { label: 'LEGACY', to: '/legacy' },
-  { label: "JL'26", to: '/jl26' },
+  { label: '%JL%', to: '/jl26' },
   { label: 'SPONSORS', to: '/sponsors' },
   { label: 'MEDIA & PRESS', to: '/media' },
   { label: 'GALLERY', to: '/gallery' },
@@ -26,6 +27,8 @@ const navLinks = [
 ]
 
 export default function Navbar() {
+  const { label: jl } = useEventYear()
+  const navLinks = baseNavLinks.map((l) => ({ ...l, label: l.label.replace('%JL%', jl) }))
   const [mobileOpen, setMobileOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)

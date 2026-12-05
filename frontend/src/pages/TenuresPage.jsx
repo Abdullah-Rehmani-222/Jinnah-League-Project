@@ -5,6 +5,7 @@ import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
 import { Stagger, Item, CtaButton, Section, CtaSection } from './shared'
+import { useEventYear } from '../lib/eventYear'
 
 // Placeholder data: replace names/roles with the real team (later this can come from the CMS).
 const people = (role, n) => Array.from({ length: n }, (_, i) => ({ name: `Member ${i + 1}`, role }))
@@ -72,6 +73,7 @@ function Group({ title, people: list, big }) {
 }
 
 export default function TenuresPage() {
+  const { label: jl } = useEventYear()
   // Until tenure sections ("People / team") are added in the CMS, the built-in role layout below is shown.
   const { sections } = usePage('about-tenures')
   return (
@@ -80,7 +82,7 @@ export default function TenuresPage() {
         title="OUR TENURE"
         subtitle="THE PEOPLE BEHIND JINNAH LEAGUE"
         description="THE STUDENT LEADERS WHO BUILT AND GROW THE FESTIVAL"
-        primaryBtn={<CtaButton to="/jl26">REGISTER FOR JL'26</CtaButton>}
+        primaryBtn={<CtaButton to="/jl26">REGISTER FOR {jl}</CtaButton>}
       />
 
       {sections.length > 0 ? (
@@ -101,7 +103,7 @@ export default function TenuresPage() {
       ))}
 
       <CtaSection
-        title="BE PART OF JL'26"
+        title={`BE PART OF ${jl}`}
         subtitle="Join the team that makes Jinnah League happen."
         primary={{ to: '/contact', label: 'GET IN TOUCH' }}
         secondary={{ to: '/about/acm-maju', label: 'ABOUT ACM MAJU' }}

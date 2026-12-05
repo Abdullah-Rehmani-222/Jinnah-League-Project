@@ -4,6 +4,7 @@ import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
 import { card, Stagger, Item, CtaButton, Section, CtaSection, ProfileLink } from './shared'
+import { useEventYear } from '../lib/eventYear'
 
 // Content follows the reference design. Add `url` (e.g. a LinkedIn profile) to show a "FULL PROFILE" link.
 const editions = [
@@ -27,6 +28,7 @@ const editions = [
 const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('')
 
 export default function PreviousSpeakersPage() {
+  const { label: jl } = useEventYear()
   const { sections } = usePage('about-previous-speakers')
   return (
     <>
@@ -34,8 +36,8 @@ export default function PreviousSpeakersPage() {
         title="PREVIOUS SPEAKERS"
         subtitle="INDUSTRY LEADERS & INNOVATORS"
         description="EXPERTS WHO HAVE SHARED THEIR KNOWLEDGE AND EXPERIENCE WITH THE JINNAH LEAGUE COMMUNITY"
-        primaryBtn={<CtaButton to="/jl26">REGISTER FOR JL'26</CtaButton>}
-        secondaryBtn={<CtaButton to="/contact" variant="outline">SPEAK AT JL'26</CtaButton>}
+        primaryBtn={<CtaButton to="/jl26">REGISTER FOR {jl}</CtaButton>}
+        secondaryBtn={<CtaButton to="/contact" variant="outline">SPEAK AT {jl}</CtaButton>}
       />
 
       {editions.map((ed) => (
@@ -77,7 +79,7 @@ export default function PreviousSpeakersPage() {
       )}
 
       <CtaSection
-        title="SPEAK AT JL'26"
+        title={`SPEAK AT ${jl}`}
         subtitle="Are you an industry expert, entrepreneur or tech leader with insights to share? We’re looking for exceptional speakers for Jinnah League 2026."
         primary={{ to: '/contact', label: 'GET IN TOUCH' }}
       />

@@ -123,3 +123,25 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Strip logos: seamless right-to-left marquee (see the `logos` section in components/CmsSections.jsx).
+   The track holds the logo set twice, so moving it by -50% loops with no jump. */
+@keyframes jl-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.jl-marquee { overflow: hidden; }
+.jl-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: jl-marquee var(--jl-marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+.jl-marquee:hover .jl-marquee-track,
+.jl-marquee:focus-within .jl-marquee-track { animation-play-state: paused; }
+.jl-marquee-set { display: flex; flex-shrink: 0; gap: 1rem; padding-right: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .jl-marquee { overflow-x: auto; }
+  .jl-marquee-track { animation: none; }
+  .jl-marquee-set[aria-hidden='true'] { display: none; }
+}

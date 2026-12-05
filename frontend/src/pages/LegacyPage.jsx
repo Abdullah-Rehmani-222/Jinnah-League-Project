@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading'
 import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
+import { useEventYear } from '../lib/eventYear'
 
 const editions = [
   {
@@ -42,6 +43,7 @@ const itemVariants = {
 }
 
 export default function LegacyPage() {
+  const { label: jl } = useEventYear()
   // JL'24 — National Expansion is managed in the CMS (Legacy module). Until sections are published, the built-in text is shown.
   const { sections } = usePage('legacy')
   const shown = sections.length ? editions.filter((e) => e.year !== '2024') : editions
@@ -113,7 +115,7 @@ export default function LegacyPage() {
       {/* CTA */}
       <section className="py-20">
         <div className="max-w-3xl mx-auto px-4 text-center">
-          <SectionHeading subtitle="JL'26 is set to be the biggest edition yet. Be part of history.">THE LEGACY CONTINUES</SectionHeading>
+          <SectionHeading subtitle={`${jl} is set to be the biggest edition yet. Be part of history.`}>THE LEGACY CONTINUES</SectionHeading>
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -121,7 +123,7 @@ export default function LegacyPage() {
             transition={{ delay: 0.4 }}
             className="mt-8 flex flex-wrap justify-center gap-4"
           >
-            <Link to="/jl26" className="btn-primary">EXPLORE JL'26</Link>
+            <Link to="/jl26" className="btn-primary">EXPLORE {jl}</Link>
             <Link to="/contact" className="btn-outline">REGISTER NOW</Link>
           </motion.div>
         </div>

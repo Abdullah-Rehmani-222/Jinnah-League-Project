@@ -6,6 +6,7 @@ import SectionHeading from '../components/SectionHeading'
 import SectionDivider from '../components/SectionDivider'
 import CmsSections from '../components/CmsSections'
 import { usePage } from '../lib/publicApi'
+import { useEventYear } from '../lib/eventYear'
 
 const competitions = [
   { icon: Code, title: 'COMPETITIVE PROGRAMMING', desc: 'Algorithmic battles to find the sharpest coders across Pakistan.' },
@@ -29,16 +30,17 @@ const itemVariants = {
 }
 
 export default function JL26Page() {
-  // Competitions & Events are managed in the CMS (JL'26 module); the built-in list is the fallback.
+  const { label: jl } = useEventYear()
+  // Competitions & Events are managed in the CMS (JL module); the built-in list is the fallback.
   const { sections } = usePage('jl26')
   return (
     <>
       <HeroSection
-        title="JL'26"
-        subtitle="BE PART OF JL'26"
+        title={jl}
+        subtitle={`BE PART OF ${jl}`}
         description="THE MOST AMBITIOUS EDITION OF JINNAH LEAGUE YET"
         primaryBtn={<Link to="/contact" className="btn-primary">REGISTER NOW</Link>}
-        secondaryBtn={<Link to="/sponsors" className="btn-outline">SPONSOR JL'26</Link>}
+        secondaryBtn={<Link to="/sponsors" className="btn-outline">SPONSOR {jl}</Link>}
       />
 
       {sections.length > 0 ? (
@@ -48,10 +50,10 @@ export default function JL26Page() {
         </>
       ) : (
         <>
-        {/* About JL'26 */}
+        {/* About the event */}
         <section className="py-20">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <SectionHeading subtitle="JL'26 brings together the best of tech and gaming under one roof. With expanded competitions, industry partnerships, and a national reach, this edition promises an unforgettable experience for every participant.">WHAT AWAITS YOU</SectionHeading>
+            <SectionHeading subtitle={`${jl} brings together the best of tech and gaming under one roof. With expanded competitions, industry partnerships, and a national reach, this edition promises an unforgettable experience for every participant.`}>WHAT AWAITS YOU</SectionHeading>
           </div>
         </section>
 

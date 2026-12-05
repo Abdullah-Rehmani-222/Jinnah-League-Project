@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Facebook, Instagram, Twitter, Linkedin, Youtube, Github, Send, MessageCircle, Globe, Mail } from 'lucide-react'
 import { usePublic, useSettings } from '../lib/publicApi'
+import { useEventYear } from '../lib/eventYear'
 
 const footerSections = [
   {
@@ -17,7 +18,7 @@ const footerSections = [
     links: [
       { label: 'About Us', to: '/about' },
       { label: 'Legacy', to: '/legacy' },
-      { label: "JL'26", to: '/jl26' },
+      { label: '%JL%', to: '/jl26' },
       { label: 'Sponsors', to: '/sponsors' },
       { label: 'Contact', to: '/contact' },
     ],
@@ -60,6 +61,7 @@ const platformIcons = {
 
 export default function Footer() {
   const settings = useSettings()
+  const { label: jl } = useEventYear()
   const social = (usePublic('/social').data ?? []).map((l) => {
     const [Icon, label] = platformIcons[l.platform] ?? [Globe, l.platform]
     return { id: l.id, href: l.url, Icon, label }
@@ -93,7 +95,7 @@ export default function Footer() {
                         to={link.to}
                         className="text-sm text-gray-400 hover:text-white transition-colors duration-200"
                       >
-                        {link.label}
+                        {link.label.replace('%JL%', jl)}
                       </Link>
                     </li>
                   ))}

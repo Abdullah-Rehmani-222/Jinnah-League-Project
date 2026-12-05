@@ -14,6 +14,7 @@ import ConfirmDialog from '../ui/ConfirmDialog'
 import { useToast } from '../ui/Toast'
 import { SECTION_TYPES, sectionTypeOptions, iconSelectOptions, defaultConfig } from '../../lib/sectionSchema'
 import { DEFAULT_SECTIONS } from '../../lib/defaultSections'
+import { eventLabel } from '../lib/eventYear'
 
 const typeLabel = (t) => SECTION_TYPES[t]?.label ?? t
 
@@ -378,9 +379,10 @@ export function PageEditor({ base, system = false, heading, description, backTo 
 export const LegacyEditor = () => (
   <PageEditor base="/legacy" system heading="Legacy" description="Manage the JL’24 — National Expansion section." />
 )
-export const JL26Editor = () => (
-  <PageEditor base="/jl26" system heading="JL’26" description="Manage the Competitions & Events section." />
-)
+export function JL26Editor() {
+  const { data: settings } = useFetch('/settings')
+  return <PageEditor base="/jl26" system heading={eventLabel(settings).replace("'", '’')} description="Manage the Competitions & Events section." />
+}
 export function CustomPageEditor() {
   const { id } = useParams()
   return <PageEditor key={id} base={`/pages/${id}`} backTo="/admin/pages" />

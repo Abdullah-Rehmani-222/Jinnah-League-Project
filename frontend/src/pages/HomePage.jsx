@@ -6,6 +6,7 @@ import SectionDivider from '../components/SectionDivider'
 import HeroSlider from '../components/HeroSlider'
 import CmsSections from '../components/CmsSections'
 import { usePage, usePublic, fileUrl } from '../lib/publicApi'
+import { useEventYear } from '../lib/eventYear'
 
 const evolutionCards = [
   {
@@ -27,7 +28,7 @@ const evolutionCards = [
     // color: 'from-fuchsia-500 to-purple-600',
   },
   {
-    year: "JL'26",
+    year: '%JL%',
     title: 'THE LEGACY CONTINUES',
     desc: 'Bigger. Bolder. Better. The most ambitious edition yet.',
     // color: 'from-pink-500 to-purple-600',
@@ -54,6 +55,7 @@ const itemVariants = {
 }
 
 export default function HomePage() {
+  const { label: jl } = useEventYear()
   const { sections } = usePage('home')
   const logos = (usePublic('/sponsors').data ?? []).filter((t) => t.logoMedia)
   return (
@@ -110,7 +112,7 @@ export default function HomePage() {
             viewport={{ once: true, margin: '-50px' }}
             className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
           >
-            {evolutionCards.map((card) => (
+            {evolutionCards.map((c) => ({ ...c, year: c.year.replace('%JL%', jl) })).map((card) => (
               <motion.div
                 key={card.year}
                 variants={itemVariants}
@@ -180,62 +182,10 @@ export default function HomePage() {
 
       <CmsSections sections={sections} leadingDivider />
 
-      {/* Partners Section */}
-      <section className="py-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <SectionHeading subtitle="Powered by the trust and support of our valued partners.">
-            OUR PARTNERS
-          </SectionHeading>
-
-          {/* Container with overflow-hidden keeps the movement inside the red border area */}
-          <div className="mt-10 relative w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-            <motion.div
-              className="flex w-max gap-4"
-              animate={{ x: ["0%", "-50%"] }}
-              transition={{
-                repeat: Infinity,
-                ease: "linear",
-                duration: 20, // Adjust speed here (lower = faster, higher = slower)
-              }}
-            >
-              {/* Render two identical sets of items for a seamless loop */}
-              {[0, 1].map((setIndex) => (
-                <div key={setIndex} className="flex gap-4 shrink-0">
-                  {logos.length > 0
-                    ? logos.map((t) => (
-                      <div
-                        key={`${setIndex}-${t.id}`}
-                        className="flex w-36 sm:w-40 aspect-square shrink-0 items-center justify-center rounded-lg border border-jl-card-border bg-jl-card p-3 transition-colors duration-300 hover:border-jl-purple/40"
-                      >
-                        <img
-                          src={fileUrl(t.logoMedia)}
-                          alt={t.logoMedia.altText || t.name}
-                          loading="lazy"
-                          className="max-h-full max-w-full object-contain"
-                        />
-                      </div>
-                    ))
-                    : Array.from({ length: 6 }).map((_, i) => (
-                      <div
-                        key={`${setIndex}-${i}`}
-                        className="w-36 sm:w-40 aspect-video shrink-0 bg-jl-card border border-jl-card-border rounded-lg flex items-center justify-center hover:border-jl-purple/40 transition-colors duration-300"
-                      >
-                        <span className="text-gray-600 text-xs font-heading tracking-wider">
-                          Partner {i + 1}
-                        </span>
-                      </div>
-                    ))}
-                </div>
-              ))}
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
       {/* CTA Section */}
       <section className="py-20">
         <div className="max-w-3xl mx-auto px-4 text-center">
-          <SectionHeading subtitle="Register now for Pakistan's most anticipated inter-university tech and gaming festival.">READY TO JOIN JL'26?</SectionHeading>
+          <SectionHeading subtitle="Register now for Pakistan's most anticipated inter-university tech and gaming festival.">READY TO JOIN {jl}?</SectionHeading>
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}

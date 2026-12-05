@@ -20,5 +20,7 @@ if (ADMIN_EMAIL && ADMIN_PASSWORD) {
 for (const slug of Object.keys(SYSTEM_PAGES)) {
   await prisma.page.upsert({ where: { slug }, update: {}, create: systemPageData(slug) })
 }
+// The JL'26 page was created with its default title; rename it once (a title an admin changed is left alone).
+await prisma.page.updateMany({ where: { slug: 'jl26', title: "JL'26 — Competitions & Events" }, data: { title: "JL'27 — Competitions & Events" } })
 console.log(`System pages ensured: ${Object.keys(SYSTEM_PAGES).join(', ')}`)
 await prisma.$disconnect()

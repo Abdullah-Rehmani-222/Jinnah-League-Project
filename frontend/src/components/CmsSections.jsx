@@ -358,22 +358,50 @@ function Section({ section }) {
           </>
         )}
 
-        {type === 'logos' && (
-          <>
-            <Body text={c.body} className="mt-4 text-center text-gray-400" />
-            <motion.div {...inView} className={`mt-10 grid gap-4 ${grid(GRID, cfg.columns, 6)}`}>
-              {items.filter((it) => it.imageUrl).map((it, i) => {
-                const img = <img src={fileUrl(it.imageUrl)} alt={it.name || ''} loading="lazy" className="max-h-full max-w-full object-contain" />
-                const box = 'flex aspect-video items-center justify-center rounded-lg border border-jl-card-border bg-jl-card p-3 transition-colors duration-300 hover:border-jl-purple/40'
-                return (
-                  <motion.div key={i} variants={item}>
-                    {it.linkUrl ? <SmartLink href={it.linkUrl} className={box} aria-label={it.name}>{img}</SmartLink> : <div className={box}>{img}</div>}
-                  </motion.div>
-                )
-              })}
-            </motion.div>
-          </>
-        )}
+        {type === 'logos' && (() => {
+          const logos = items.filter((it) => it.imageUrl)
+          const logoBox = 'flex h-24 w-36 shrink-0 items-center justify-center rounded-lg border border-jl-card-border bg-jl-card p-3 transition-colors duration-300 hover:border-jl-purple/40 sm:w-40'
+          const logoImg = (it, hidden) => <img src={fileUrl(it.imageUrl)} alt={hidden ? '' : it.name || ''} loading="lazy" className="max-h-full max-w-full object-contain" />
+          const logoCell = (it, key, hidden = false) => (it.linkUrl
+            ? <SmartLink key={key} href={it.linkUrl} className={logoBox} aria-label={hidden ? undefined : it.name} tabIndex={hidden ? -1 : undefined}>{logoImg(it, hidden)}</SmartLink>
+            : <div key={key} className={logoBox}>{logoImg(it, hidden)}</div>)
+
+          // Animated strip: logos scroll continuously right to left. A set is repeated until it is wider than any screen,
+          // then rendered twice so the loop is seamless. Speed stays constant however many logos there are.
+          if (cfg.animate !== 'off') {
+            if (!logos.length) return null
+            const set = Array.from({ length: Math.ceil(14 / logos.length) }, () => logos).flat()
+            const secondsPerLogo = { slow: 5, normal: 3.5, fast: 2.2 }[cfg.speed] ?? 3.5
+            return (
+              <>
+                <Body text={c.body} className="mt-4 text-center text-gray-400" />
+                <div className="jl-marquee mt-10 w-full" role="group" aria-label={title || 'Logos'}>
+                  <div className="jl-marquee-track" style={{ '--jl-marquee-duration': `${Math.max(20, set.length * secondsPerLogo)}s` }}>
+                    <div className="jl-marquee-set">{set.map((it, i) => logoCell(it, i))}</div>
+                    <div className="jl-marquee-set" aria-hidden="true">{set.map((it, i) => logoCell(it, i, true))}</div>
+                  </div>
+                </div>
+              </>
+            )
+          }
+
+          return (
+            <>
+              <Body text={c.body} className="mt-4 text-center text-gray-400" />
+              <motion.div {...inView} className={`mt-10 grid gap-4 ${grid(GRID, cfg.columns, 6)}`}>
+                {logos.map((it, i) => {
+                  const img = <img src={fileUrl(it.imageUrl)} alt={it.name || ''} loading="lazy" className="max-h-full max-w-full object-contain" />
+                  const box = 'flex aspect-video items-center justify-center rounded-lg border border-jl-card-border bg-jl-card p-3 transition-colors duration-300 hover:border-jl-purple/40'
+                  return (
+                    <motion.div key={i} variants={item}>
+                      {it.linkUrl ? <SmartLink href={it.linkUrl} className={box} aria-label={it.name}>{img}</SmartLink> : <div className={box}>{img}</div>}
+                    </motion.div>
+                  )
+                })}
+              </motion.div>
+            </>
+          )
+        })()}
       </div>
     </section>
   )

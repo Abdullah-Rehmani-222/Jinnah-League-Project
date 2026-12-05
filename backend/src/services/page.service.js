@@ -7,7 +7,7 @@ export const SYSTEM_PAGES = {
   home: 'Home',
   about: 'About',
   legacy: "Legacy — JL'24 National Expansion",
-  jl26: "JL'26 — Competitions & Events",
+  jl26: "JL'27 — Competitions & Events",
   sponsors: 'Sponsors',
   media: 'Media & Press',
   gallery: 'Gallery',
